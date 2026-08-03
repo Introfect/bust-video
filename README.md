@@ -54,6 +54,19 @@ The dev server runs at `http://localhost:5173` and talks to the API at `http://1
 5. Upload `testdata/sample.mp4` (generate with ffmpeg if missing — see plan doc).
 6. Wait until media status is `ready` and the thumbnail appears (polls every 2s).
 
+## Phase 1 smoke test
+
+With infrastructure, API, and worker running:
+
+```bash
+chmod +x scripts/smoke-phase1.sh
+./scripts/smoke-phase1.sh
+```
+
+The script registers a unique account, creates a project, uploads `testdata/sample.mp4`, and polls until media status is `ready` (60s timeout). Expect exit code 0.
+
+Optional env vars: `API_URL`, `SAMPLE`, `POLL_TIMEOUT`, `POLL_INTERVAL`.
+
 ## Test fixture
 
 Generate a short H.264 sample:
