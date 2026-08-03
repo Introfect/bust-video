@@ -2,8 +2,9 @@
 
 Orientation for coding agents. Prefer this file + the design/plan docs over chat history.
 
-**GitHub:** https://github.com/aayushman-epyc/bust-video  
-**Local path:** `/home/aayushman/personal/projects/bust-video`
+**GitHub:** https://github.com/Introfect/bust-video  
+**Local path:** `/home/aayushman/personal/projects/bust-video`  
+**Remote:** `origin` → `git@github-personal:Introfect/bust-video.git` (personal SSH)
 
 ## Product
 
