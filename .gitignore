@@ -1,0 +1,10 @@
+.superpowers/
+node_modules/
+target/
+dist/
+.env
+.env.*
+*.mp4
+*.mov
+*.mkv
+.DS_Store
