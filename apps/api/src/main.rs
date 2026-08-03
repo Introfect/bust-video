@@ -10,8 +10,10 @@ mod uploads;
 
 use std::net::SocketAddr;
 
+use axum::http::{header, HeaderValue, Method};
 use config::Config;
 use routes::{router, AppState};
+use tower_http::cors::{AllowOrigin, CorsLayer};
 use tower_http::trace::TraceLayer;
 use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
 
@@ -74,7 +76,27 @@ async fn main() {
         storage,
     };
 
-    let app = router(state).layer(TraceLayer::new_for_http());
+    let cors = CorsLayer::new()
+        .allow_origin(AllowOrigin::list([
+            HeaderValue::from_static("http://localhost:5173"),
+            HeaderValue::from_static("http://127.0.0.1:5173"),
+        ]))
+        .allow_methods([
+            Method::GET,
+            Method::POST,
+            Method::PUT,
+            Method::DELETE,
+            Method::OPTIONS,
+        ])
+        .allow_headers([
+            header::AUTHORIZATION,
+            header::CONTENT_TYPE,
+            header::CONTENT_LENGTH,
+        ]);
+
+    let app = router(state)
+        .layer(TraceLayer::new_for_http())
+        .layer(cors);
 
     let addr: SocketAddr = config
         .api_bind

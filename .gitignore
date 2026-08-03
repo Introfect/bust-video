@@ -10,4 +10,5 @@ dist/
 *.mov
 *.mkv
 .DS_Store
+*.tsbuildinfo
 .worktrees/
