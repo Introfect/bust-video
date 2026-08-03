@@ -24,3 +24,7 @@ chrono = { version = "0.4", features = ["serde"] }
 rand = "0.8"
 common = { path = "../../crates/common" }
 project-model = { path = "../../crates/project-model" }
+aws-config = "1"
+aws-sdk-s3 = { version = "1", features = ["behavior-version-latest"] }
+bytes = "1"
+thiserror = "2"

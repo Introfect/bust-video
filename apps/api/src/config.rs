@@ -30,3 +30,13 @@ impl Config {
 fn required(key: &str) -> Result<String, String> {
     env::var(key).map_err(|_| format!("missing required env var: {key}"))
 }
+
+/// `projects/{project_id}/media/{media_id}/original`
+pub fn media_original_key(project_id: &str, media_id: &str) -> String {
+    format!("projects/{project_id}/media/{media_id}/original")
+}
+
+/// `projects/{project_id}/media/{media_id}/thumb.jpg`
+pub fn media_thumbnail_key(project_id: &str, media_id: &str) -> String {
+    format!("projects/{project_id}/media/{media_id}/thumb.jpg")
+}

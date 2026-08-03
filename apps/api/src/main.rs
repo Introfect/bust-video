@@ -4,6 +4,7 @@ mod db;
 mod error;
 mod projects;
 mod routes;
+mod storage;
 
 use std::net::SocketAddr;
 
@@ -49,6 +50,21 @@ async fn main() {
         tracing::error!("database migration failed: {err}");
         std::process::exit(1);
     }
+
+    let storage = match storage::Storage::from_config(&config).await {
+        Ok(storage) => storage,
+        Err(err) => {
+            tracing::error!("storage client init failed: {err}");
+            std::process::exit(1);
+        }
+    };
+
+    if let Err(err) = storage.ensure_bucket().await {
+        tracing::error!("bucket ensure failed: {err}");
+        std::process::exit(1);
+    }
+
+    tracing::info!("storage bucket '{}' ready", storage.bucket);
 
     let state = AppState {
         pool,
