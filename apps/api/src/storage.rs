@@ -129,11 +129,32 @@ pub fn thumbnail_key(project_id: &str, media_id: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::env;
     use uuid::Uuid;
 
     #[tokio::test]
     async fn put_get_roundtrip() {
         dotenvy::dotenv().ok();
+
+        // Integration test — skip cleanly when MinIO env is absent (e.g. plain `cargo test`).
+        if env::var("S3_ENDPOINT").is_err() {
+            eprintln!("skipping put_get_roundtrip: S3_ENDPOINT not set");
+            return;
+        }
+
+        // Config::from_env requires full boot env; fill API/DB secrets with harmless defaults.
+        if env::var("DATABASE_URL").is_err() {
+            env::set_var(
+                "DATABASE_URL",
+                "postgres://bust:bust@localhost:5432/bust_video",
+            );
+        }
+        if env::var("JWT_SECRET").is_err() {
+            env::set_var("JWT_SECRET", "test-secret");
+        }
+        if env::var("API_BIND").is_err() {
+            env::set_var("API_BIND", "127.0.0.1:0");
+        }
 
         let config = Config::from_env().expect("env vars for integration test");
         let storage = Storage::from_config(&config).await.expect("storage client");
