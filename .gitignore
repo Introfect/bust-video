@@ -8,3 +8,4 @@ dist/
 *.mov
 *.mkv
 .DS_Store
+.worktrees/
