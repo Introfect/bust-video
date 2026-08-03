@@ -2,6 +2,8 @@
 
 Personal/learning **browser video editor**: Rust (Axum) API + FFmpeg worker + React (Vite) UI.
 
+**Repo:** https://github.com/aayushman-epyc/bust-video *(private)*
+
 **Status:** Phase 1 (skeleton + media) complete on `master` — auth, projects, chunked upload, probe/thumbnail, web UI, smoke script. Timeline / WebCodecs / effects / export / script AI are next.
 
 ## Docs (agents & humans)

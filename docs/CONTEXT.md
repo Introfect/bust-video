@@ -2,6 +2,9 @@
 
 Orientation for coding agents. Prefer this file + the design/plan docs over chat history.
 
+**GitHub:** https://github.com/aayushman-epyc/bust-video  
+**Local path:** `/home/aayushman/personal/projects/bust-video`
+
 ## Product
 
 **Bust Video** — personal browser NLE (Approach 2: media-first).
