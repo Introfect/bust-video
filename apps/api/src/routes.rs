@@ -1,11 +1,12 @@
 use axum::{
     extract::State,
-    routing::get,
+    routing::{get, post},
     Json, Router,
 };
 use serde::Serialize;
 use sqlx::PgPool;
 
+use crate::auth::handlers;
 use crate::config::Config;
 
 #[derive(Clone)]
@@ -22,6 +23,8 @@ struct HealthResponse {
 pub fn router(state: AppState) -> Router {
     Router::new()
         .route("/health", get(health))
+        .route("/auth/register", post(handlers::register))
+        .route("/auth/login", post(handlers::login))
         .with_state(state)
 }
 
