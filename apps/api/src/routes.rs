@@ -46,6 +46,10 @@ pub fn router(state: AppState) -> Router {
             get(upload_handlers::list_media),
         )
         .route(
+            "/projects/{project_id}/media/{media_id}/thumbnail",
+            get(upload_handlers::get_thumbnail),
+        )
+        .route(
             "/uploads/{upload_id}/chunks/{index}",
             put(upload_handlers::put_chunk),
         )

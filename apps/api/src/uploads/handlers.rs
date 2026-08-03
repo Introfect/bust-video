@@ -1,7 +1,8 @@
 use axum::{
     body::Bytes,
     extract::{Path, State},
-    http::{header::CONTENT_LENGTH, StatusCode},
+    http::{header, header::CONTENT_LENGTH, StatusCode},
+    response::IntoResponse,
     Json,
 };
 use bytes::BytesMut;
@@ -379,4 +380,31 @@ pub async fn list_media(
         .collect();
 
     Ok(Json(items))
+}
+
+pub async fn get_thumbnail(
+    State(state): State<AppState>,
+    auth: AuthUser,
+    Path((project_id, media_id)): Path<(Uuid, Uuid)>,
+) -> ApiResult<impl IntoResponse> {
+    verify_project_owner(&state.pool, project_id, auth.user_id).await?;
+
+    let thumbnail_key = sqlx::query_scalar::<_, Option<String>>(
+        "SELECT thumbnail_key FROM media_objects WHERE id = $1 AND project_id = $2",
+    )
+    .bind(media_id)
+    .bind(project_id)
+    .fetch_optional(&state.pool)
+    .await?
+    .flatten()
+    .filter(|key| !key.is_empty())
+    .ok_or_else(|| ApiError::NotFound("thumbnail not found".into()))?;
+
+    let bytes = state.storage.get_object(&thumbnail_key).await?;
+
+    Ok((
+        StatusCode::OK,
+        [(header::CONTENT_TYPE, "image/jpeg")],
+        Bytes::from(bytes),
+    ))
 }
