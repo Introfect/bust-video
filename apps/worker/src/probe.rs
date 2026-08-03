@@ -249,6 +249,40 @@ async fn append_media_asset(
     Ok(())
 }
 
+pub async fn mark_job_failed(
+    pool: &PgPool,
+    job_id: Uuid,
+    error: &str,
+) -> std::result::Result<(), sqlx::Error> {
+    let mut tx = pool.begin().await?;
+
+    sqlx::query(
+        r#"
+        UPDATE jobs
+        SET status = 'failed', error_snippet = $2, updated_at = now()
+        WHERE id = $1
+        "#,
+    )
+    .bind(job_id)
+    .bind(truncate_error(error))
+    .execute(&mut *tx)
+    .await?;
+
+    sqlx::query(
+        r#"
+        UPDATE media_objects
+        SET status = 'failed'
+        WHERE id = (SELECT media_id FROM jobs WHERE id = $1)
+        "#,
+    )
+    .bind(job_id)
+    .execute(&mut *tx)
+    .await?;
+
+    tx.commit().await?;
+    Ok(())
+}
+
 pub fn truncate_error(err: &str) -> String {
     const MAX_LEN: usize = 2000;
     if err.len() <= MAX_LEN {
@@ -269,5 +303,12 @@ mod tests {
         assert!((meta.duration_secs - 2.0).abs() < 0.01);
         assert_eq!(meta.width, Some(320));
         assert_eq!(meta.height, Some(240));
+    }
+
+    #[test]
+    fn truncate_error_caps_length() {
+        let long = "x".repeat(3000);
+        assert_eq!(truncate_error(&long).len(), 2000);
+        assert_eq!(truncate_error("short"), "short");
     }
 }

@@ -10,7 +10,7 @@ use tracing::{error, info, warn};
 use uuid::Uuid;
 
 use crate::config::Config;
-use crate::probe::{process_probe_job, truncate_error};
+use crate::probe::{mark_job_failed, process_probe_job};
 use crate::storage::Storage;
 
 #[derive(sqlx::FromRow)]
@@ -53,21 +53,6 @@ async fn claim_next_job(pool: &PgPool) -> Result<Option<ClaimedJob>, sqlx::Error
 
     tx.commit().await?;
     Ok(Some(job))
-}
-
-async fn mark_job_failed(pool: &PgPool, job_id: Uuid, error: &str) -> Result<(), sqlx::Error> {
-    sqlx::query(
-        r#"
-        UPDATE jobs
-        SET status = 'failed', error_snippet = $2, updated_at = now()
-        WHERE id = $1
-        "#,
-    )
-    .bind(job_id)
-    .bind(truncate_error(error))
-    .execute(pool)
-    .await?;
-    Ok(())
 }
 
 fn ffmpeg_available(config: &Config) -> bool {
