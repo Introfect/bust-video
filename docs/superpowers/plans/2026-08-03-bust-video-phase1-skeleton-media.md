@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Stand up the monorepo, personal auth, project CRUD, chunked media upload to MinIO, and an FFmpeg probe worker so a logged-in user can create a project, upload an H.264 clip, and see duration/thumbnail metadata.
+**Goal:** Stand up the **Bust Video** monorepo: personal auth, project CRUD, chunked media upload to MinIO, and an FFmpeg probe worker so a logged-in user can create a project, upload an H.264 clip, and see duration/thumbnail metadata.
 
 **Architecture:** React (Vite) talks to an Axum API. API owns auth, projects, upload sessions, and job rows in Postgres. A separate worker polls jobs with `FOR UPDATE SKIP LOCKED`, probes media with FFmpeg, and writes metadata back. Objects live in MinIO. No timeline/preview/export/AI in this plan.
 
