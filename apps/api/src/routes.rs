@@ -8,6 +8,7 @@ use sqlx::PgPool;
 
 use crate::auth::handlers;
 use crate::config::Config;
+use crate::projects::handlers as project_handlers;
 
 #[derive(Clone)]
 pub struct AppState {
@@ -25,6 +26,13 @@ pub fn router(state: AppState) -> Router {
         .route("/health", get(health))
         .route("/auth/register", post(handlers::register))
         .route("/auth/login", post(handlers::login))
+        .route("/projects", post(project_handlers::create).get(project_handlers::list))
+        .route(
+            "/projects/{id}",
+            get(project_handlers::get)
+                .put(project_handlers::update)
+                .delete(project_handlers::delete),
+        )
         .with_state(state)
 }
 

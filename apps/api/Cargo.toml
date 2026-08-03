@@ -20,6 +20,7 @@ dotenvy = "0.15"
 argon2 = "0.5"
 jsonwebtoken = "9"
 uuid = { version = "1", features = ["v4", "serde"] }
+chrono = { version = "0.4", features = ["serde"] }
 rand = "0.8"
 common = { path = "../../crates/common" }
 project-model = { path = "../../crates/project-model" }
