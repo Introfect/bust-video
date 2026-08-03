@@ -1,6 +1,6 @@
 use axum::{
     extract::State,
-    routing::{get, post},
+    routing::{get, post, put},
     Json, Router,
 };
 use serde::Serialize;
@@ -8,12 +8,16 @@ use sqlx::PgPool;
 
 use crate::auth::handlers;
 use crate::config::Config;
+use crate::jobs::handlers as job_handlers;
 use crate::projects::handlers as project_handlers;
+use crate::storage::Storage;
+use crate::uploads::handlers as upload_handlers;
 
 #[derive(Clone)]
 pub struct AppState {
     pub pool: PgPool,
     pub config: Config,
+    pub storage: Storage,
 }
 
 #[derive(Serialize)]
@@ -33,6 +37,23 @@ pub fn router(state: AppState) -> Router {
                 .put(project_handlers::update)
                 .delete(project_handlers::delete),
         )
+        .route(
+            "/projects/{id}/uploads",
+            post(upload_handlers::create_upload),
+        )
+        .route(
+            "/projects/{id}/media",
+            get(upload_handlers::list_media),
+        )
+        .route(
+            "/uploads/{upload_id}/chunks/{index}",
+            put(upload_handlers::put_chunk),
+        )
+        .route(
+            "/uploads/{upload_id}/complete",
+            post(upload_handlers::complete_upload),
+        )
+        .route("/jobs/{id}", get(job_handlers::get_job))
         .with_state(state)
 }
 

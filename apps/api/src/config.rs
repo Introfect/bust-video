@@ -40,3 +40,11 @@ pub fn media_original_key(project_id: &str, media_id: &str) -> String {
 pub fn media_thumbnail_key(project_id: &str, media_id: &str) -> String {
     format!("projects/{project_id}/media/{media_id}/thumb.jpg")
 }
+
+/// `uploads/{upload_id}/{index}`
+pub fn upload_chunk_key(upload_id: &str, index: u32) -> String {
+    format!("uploads/{upload_id}/{index}")
+}
+
+pub const DEFAULT_CHUNK_SIZE: i32 = 5_242_880;
+pub const MAX_UPLOAD_SIZE: i64 = 2_147_483_648;

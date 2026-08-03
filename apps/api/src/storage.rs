@@ -5,7 +5,7 @@ use bytes::Bytes;
 
 use crate::config::Config;
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct Storage {
     pub client: Client,
     pub bucket: String,

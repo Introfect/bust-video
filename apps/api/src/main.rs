@@ -2,9 +2,11 @@ mod auth;
 mod config;
 mod db;
 mod error;
+mod jobs;
 mod projects;
 mod routes;
 mod storage;
+mod uploads;
 
 use std::net::SocketAddr;
 
@@ -69,6 +71,7 @@ async fn main() {
     let state = AppState {
         pool,
         config: config.clone(),
+        storage,
     };
 
     let app = router(state).layer(TraceLayer::new_for_http());

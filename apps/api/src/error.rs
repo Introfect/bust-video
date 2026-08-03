@@ -49,4 +49,10 @@ impl From<sqlx::Error> for ApiError {
     }
 }
 
+impl From<crate::storage::StorageError> for ApiError {
+    fn from(err: crate::storage::StorageError) -> Self {
+        Self::Internal(err.to_string())
+    }
+}
+
 pub type ApiResult<T> = Result<T, ApiError>;
