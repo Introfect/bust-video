@@ -62,6 +62,12 @@ struct MediaRow {
 }
 
 #[derive(sqlx::FromRow)]
+struct MediaForComplete {
+    status: String,
+    content_type: Option<String>,
+}
+
+#[derive(sqlx::FromRow)]
 struct UploadSessionRow {
     id: Uuid,
     media_id: Uuid,
@@ -261,14 +267,20 @@ pub async fn complete_upload(
         )));
     }
 
-    let content_type: Option<String> = sqlx::query_scalar(
-        "SELECT content_type FROM media_objects WHERE id = $1",
+    let media = sqlx::query_as::<_, MediaForComplete>(
+        "SELECT status, content_type FROM media_objects WHERE id = $1",
     )
     .bind(session.media_id)
     .fetch_one(&state.pool)
     .await?;
 
-    let content_type = content_type.unwrap_or_else(|| "application/octet-stream".to_string());
+    if media.status == "processing" || media.status == "ready" {
+        return Ok(StatusCode::NO_CONTENT);
+    }
+
+    let content_type = media
+        .content_type
+        .unwrap_or_else(|| "application/octet-stream".to_string());
 
     let num_chunks = chunk_count(session.total_size, session.chunk_size);
     let mut assembled = BytesMut::with_capacity(session.total_size as usize);
