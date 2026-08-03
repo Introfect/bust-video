@@ -12,3 +12,6 @@ dist/
 .DS_Store
 *.tsbuildinfo
 .worktrees/
+.tools/
+apps/web/.env
+!testdata/sample.mp4

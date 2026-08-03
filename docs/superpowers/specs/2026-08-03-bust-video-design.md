@@ -1,5 +1,7 @@
 # Bust Video — design (Approach 2: media-first)
 
+**Status (2026-08-03):** Phase 1 (skeleton + media) **implemented and merged**. Phases 2–7 (timeline → script AI) remain. Agent orientation: `docs/CONTEXT.md`.
+
 ## Goal
 
 Build **Bust Video**: a personal/learning browser video editor: import footage, assemble a light-polish timeline, preview in the browser (WebCodecs + canvas), export MP4 via a Rust FFmpeg worker. Include a thin **script/shot-list AI helper** and a **stub effects stack** so effects can grow later without a rewrite.
@@ -132,9 +134,9 @@ infra/           docker-compose: Postgres, MinIO, api, worker
 
 ## Delivery phases (same spec, staged build)
 
-1. **Skeleton** — monorepo, compose, auth, empty project CRUD  
-2. **Media** — upload, probe, media bin  
-3. **Timeline + WebCodecs preview** — trim/split/move, multi-track  
+1. **Skeleton** — monorepo, compose, auth, empty project CRUD — **done (Phase 1)**  
+2. **Media** — upload, probe, media bin — **done (Phase 1)**  
+3. **Timeline + WebCodecs preview** — trim/split/move, multi-track — *next*  
 4. **Polish** — fades, titles, transform, audio gain  
 5. **Effects registry** — opacity / brightness_contrast / blur (preview + export)  
 6. **Export worker** — golden MP4 path  

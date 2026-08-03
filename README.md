@@ -1,78 +1,91 @@
 # Bust Video
 
-Personal browser video editor (Rust API + React + FFmpeg worker).
+Personal/learning **browser video editor**: Rust (Axum) API + FFmpeg worker + React (Vite) UI.
 
-See `docs/superpowers/specs/2026-08-03-bust-video-design.md`.
+**Status:** Phase 1 (skeleton + media) complete on `master` — auth, projects, chunked upload, probe/thumbnail, web UI, smoke script. Timeline / WebCodecs / effects / export / script AI are next.
+
+## Docs (agents & humans)
+
+| Doc | Purpose |
+|-----|---------|
+| [`docs/CONTEXT.md`](docs/CONTEXT.md) | Short agent orientation — stack, layout, how to run |
+| [`docs/superpowers/specs/2026-08-03-bust-video-design.md`](docs/superpowers/specs/2026-08-03-bust-video-design.md) | Product design (Approach 2: media-first) |
+| [`docs/superpowers/plans/2026-08-03-bust-video-phase1-skeleton-media.md`](docs/superpowers/plans/2026-08-03-bust-video-phase1-skeleton-media.md) | Phase 1 implementation plan (**done**) |
+| [`infra/.env.example`](infra/.env.example) | Local env template |
 
 ## Prerequisites
 
-- Docker (for Postgres + MinIO)
-- Rust toolchain
+- Docker (Postgres + MinIO)
+- Rust toolchain (`rustup`)
 - Node.js 20+
+- `ffmpeg` / `ffprobe` on `PATH`, or a static build under `.tools/` (gitignored)
 
-## Infrastructure
+## Quick start
 
 ```bash
+# 1) Infra
+cp infra/.env.example .env   # optional; defaults match compose
 docker compose -f infra/docker-compose.yml up -d
-```
 
-## API
-
-```bash
-# From repo root (loads .env)
+# 2) API (from repo root)
 cargo run -p api
-```
+# listens on http://127.0.0.1:8080
 
-API listens on `http://127.0.0.1:8080`.
-
-## Worker
-
-The probe worker needs `ffprobe` and `ffmpeg`. If they are not on your PATH, use the bundled static build:
-
-```bash
+# 3) Worker (separate terminal)
+# if ffmpeg not on PATH:
 export FFPROBE_BIN="$(pwd)/.tools/ffmpeg-master-latest-linux64-gpl/bin/ffprobe"
 export FFMPEG_BIN="$(pwd)/.tools/ffmpeg-master-latest-linux64-gpl/bin/ffmpeg"
 cargo run -p worker
+
+# 4) Web
+cd apps/web && npm install && npm run dev
+# http://localhost:5173 → API http://127.0.0.1:8080 (CORS enabled for Vite)
 ```
-
-## Web app
-
-```bash
-cd apps/web
-npm install
-npm run dev
-```
-
-The dev server runs at `http://localhost:5173` and talks to the API at `http://127.0.0.1:8080` (configured via `apps/web/.env` as `VITE_API_URL`).
-
-### Manual E2E checklist
-
-1. Start infrastructure, API, and worker (see above).
-2. Start the web app (`npm run dev` in `apps/web`).
-3. Register a new account.
-4. Create a project.
-5. Upload `testdata/sample.mp4` (generate with ffmpeg if missing — see plan doc).
-6. Wait until media status is `ready` and the thumbnail appears (polls every 2s).
 
 ## Phase 1 smoke test
 
-With infrastructure, API, and worker running:
+With compose + API + worker running:
 
 ```bash
-chmod +x scripts/smoke-phase1.sh
 ./scripts/smoke-phase1.sh
 ```
 
-The script registers a unique account, creates a project, uploads `testdata/sample.mp4`, and polls until media status is `ready` (60s timeout). Expect exit code 0.
+Registers a unique user, creates a project, uploads `testdata/sample.mp4`, polls until media `ready` (60s). Expect exit 0.
 
-Optional env vars: `API_URL`, `SAMPLE`, `POLL_TIMEOUT`, `POLL_INTERVAL`.
+Optional env: `API_URL`, `SAMPLE`, `POLL_TIMEOUT`, `POLL_INTERVAL`, `CHUNK_SIZE`. Needs `curl` and `jq`.
+
+## Manual E2E checklist
+
+1. Start infra, API, worker, web (above).
+2. Register → create project → upload `testdata/sample.mp4`.
+3. Wait until status `ready` and thumbnail appears.
 
 ## Test fixture
-
-Generate a short H.264 sample:
 
 ```bash
 mkdir -p testdata
 ffmpeg -f lavfi -i testsrc=size=320x240:rate=30 -f lavfi -i sine=frequency=1000:sample_rate=44100 \
   -t 2 -c:v libx264 -pix_fmt yuv420p -c:a aac testdata/sample.mp4 -y
 ```
+
+## Layout
+
+```text
+apps/api          Axum HTTP API
+apps/worker       FFmpeg probe jobs
+apps/web          React + Vite editor shell (Phase 1: auth + media bin)
+crates/project-model   Shared project JSON
+crates/common          Shared helpers
+infra/            docker-compose (Postgres, MinIO)
+scripts/          smoke-phase1.sh
+docs/             design, plans, CONTEXT
+```
+
+## Roadmap
+
+1. ~~Skeleton + media~~ **done (Phase 1)**
+2. Timeline + WebCodecs preview
+3. Polish (fades, titles, transform, gain)
+4. Effects registry (`opacity`, `brightness_contrast`, `blur`)
+5. Export worker
+6. Script AI panel

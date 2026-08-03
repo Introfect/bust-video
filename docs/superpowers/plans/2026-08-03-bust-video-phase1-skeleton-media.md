@@ -1,6 +1,8 @@
 # Bust Video Phase 1 — Skeleton + Media Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **Status:** **COMPLETE** (2026-08-03) — merged to `master`. Follow-on: Phase 2 timeline + WebCodecs plan (not written yet). See `docs/CONTEXT.md`.
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking. **Do not re-execute this plan** unless explicitly asked to rebuild Phase 1.
 
 **Goal:** Stand up the **Bust Video** monorepo: personal auth, project CRUD, chunked media upload to MinIO, and an FFmpeg probe worker so a logged-in user can create a project, upload an H.264 clip, and see duration/thumbnail metadata.
 
@@ -597,10 +599,17 @@ git commit -m "chore: add phase 1 smoke script and README"
 ## Phase 1 done when
 
 - [x] Spec success criteria partially met: upload H.264 + metadata (timeline/preview deferred)
-- docker-compose up → api + worker + web work locally
-- `scripts/smoke-phase1.sh` passes
-- No timeline, WebCodecs, effects UI, export, or LLM code merged
+- [x] docker-compose up → api + worker + web work locally
+- [x] `scripts/smoke-phase1.sh` passes
+- [x] No timeline, WebCodecs, effects UI, export, or LLM code merged
+
+## Known follow-ups (parked, non-blocking)
+
+- Chunk `received_bytes` not idempotent on re-PUT of the same index
+- Concurrent double-`complete` race while status is still `uploading`
+- Worker crash can leave jobs `running`; blocking FFmpeg on async runtime
+- Staging object GC after assemble
 
 ## Next plan (preview)
 
-`docs/superpowers/plans/2026-08-03-bust-video-phase2-timeline-preview.md` — tracks/clips ops, WebCodecs preview canvas, WASM waveform crate stub.
+`docs/superpowers/plans/2026-08-03-bust-video-phase2-timeline-preview.md` — tracks/clips ops, WebCodecs preview canvas, WASM waveform crate stub (**not written yet**).
